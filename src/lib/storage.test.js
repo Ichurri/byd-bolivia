@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clearDemoData, saveLead } from './storage'
+import { clearDemoData, loadRatings, saveLead, saveRating } from './storage'
 
 function createMemoryStorage() {
   const values = new Map()
@@ -28,14 +28,51 @@ describe('saveLead', () => {
 })
 
 describe('clearDemoData', () => {
-  it('removes quotation and test-drive records', () => {
+  it('removes quotation, test-drive, and rating records', () => {
     const storage = createMemoryStorage()
     storage.setItem('byd-demo:quotes:v1', '[]')
     storage.setItem('byd-demo:test-drives:v1', '[]')
+    storage.setItem('byd-demo:ratings:v1', '[]')
 
     clearDemoData(storage)
 
     expect(storage.getItem('byd-demo:quotes:v1')).toBeNull()
     expect(storage.getItem('byd-demo:test-drives:v1')).toBeNull()
+    expect(storage.getItem('byd-demo:ratings:v1')).toBeNull()
+  })
+})
+
+describe('ratings storage', () => {
+  it('loads an empty collection when ratings have not been saved', () => {
+    expect(loadRatings(createMemoryStorage())).toEqual([])
+  })
+
+  it('appends a stamped rating record', () => {
+    const storage = createMemoryStorage()
+    const first = saveRating({ name: 'Ana', vehicleId: 'dolphin', rating: 5, comment: '' }, storage, {
+      id: () => 'rating-1',
+      now: () => '2026-11-16T14:00:00.000Z',
+    })
+    saveRating({ name: 'Luis', vehicleId: 'shark', rating: 4, comment: 'Fuerte' }, storage, {
+      id: () => 'rating-2',
+      now: () => '2026-11-16T15:00:00.000Z',
+    })
+
+    expect(first).toEqual({
+      name: 'Ana',
+      vehicleId: 'dolphin',
+      rating: 5,
+      comment: '',
+      id: 'rating-1',
+      createdAt: '2026-11-16T14:00:00.000Z',
+    })
+    expect(loadRatings(storage)).toHaveLength(2)
+  })
+
+  it('rejects malformed stored rating data', () => {
+    const storage = createMemoryStorage()
+    storage.setItem('byd-demo:ratings:v1', '{bad json')
+
+    expect(() => loadRatings(storage)).toThrow('No pudimos leer las valoraciones guardadas.')
   })
 })
