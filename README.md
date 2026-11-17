@@ -1,6 +1,6 @@
 # BYD Bolivia Showroom
 
-Showroom estático en React para explorar vehículos BYD, comparar modelos, estimar cuotas mensuales y guardar solicitudes de cotización o prueba de manejo en el navegador.
+Showroom estático en React para explorar vehículos BYD, comparar modelos, estimar cuotas mensuales, guardar solicitudes y recopilar valoraciones locales de una a cinco estrellas por vehículo.
 
 ## Inicio rápido
 
@@ -64,8 +64,9 @@ La aplicación no incluye backend ni transmite información. Las solicitudes vá
 
 - `byd-demo:quotes:v1`
 - `byd-demo:test-drives:v1`
+- `byd-demo:ratings:v1`
 
-El pie de página ofrece un control para eliminar ambas colecciones. Si el almacenamiento local no está disponible, el formulario conserva los valores y muestra un error contextual.
+El pie de página ofrece un control para eliminar las tres colecciones. Las valoraciones muestran promedio, total y distribución por estrellas, pero nunca salen del navegador. Si el almacenamiento local no está disponible, los formularios conservan sus valores y muestran un error contextual.
 
 ## Límites de la demostración
 

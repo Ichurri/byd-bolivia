@@ -8,6 +8,7 @@ it('requires confirmation before deleting locally stored demo data', async () =>
   const clearDemoData = vi.fn()
   render(<Footer clearDemoData={clearDemoData} />)
 
+  expect(screen.getByText(/solicitudes y valoraciones/i)).toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: /borrar datos guardados/i }))
   expect(clearDemoData).not.toHaveBeenCalled()
   await user.click(screen.getByRole('button', { name: /confirmar eliminación/i }))

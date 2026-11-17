@@ -6,6 +6,7 @@ import Header from './components/Header'
 import Hero from './components/Hero'
 import LeadForms from './components/LeadForms'
 import ModelComparator from './components/ModelComparator'
+import UserRatings from './components/UserRatings'
 import VehicleCatalog from './components/VehicleCatalog'
 import { vehicles } from './data/vehicles'
 import { clearDemoData, saveLead } from './lib/storage'
@@ -23,6 +24,11 @@ export default function App() {
         <ModelComparator vehicles={vehicles} />
         <FinanceCalculator vehicles={vehicles} selectedVehicleId={selectedVehicleId} onVehicleChange={setSelectedVehicleId} />
         <CommercialSections />
+        <UserRatings
+          vehicles={vehicles}
+          selectedVehicleId={selectedVehicleId}
+          onVehicleChange={setSelectedVehicleId}
+        />
         <LeadForms vehicles={vehicles} selectedVehicleId={selectedVehicleId} onVehicleChange={setSelectedVehicleId} saveLead={saveLead} />
       </main>
       <Footer clearDemoData={clearDemoData} />

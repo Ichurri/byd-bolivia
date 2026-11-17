@@ -5,6 +5,7 @@ import { loadRatings as readRatings, saveRating as persistRating } from '../lib/
 import StarRating from './StarRating'
 
 const initialForm = (vehicleId) => ({ name: '', vehicleId, rating: 0, comment: '' })
+const noop = () => {}
 
 function RatingSummary({ summary }) {
   const average = summary.total
@@ -69,7 +70,7 @@ function ReviewList({ ratings, vehicleNames }) {
 export default function UserRatings({
   vehicles,
   selectedVehicleId,
-  onVehicleChange = () => {},
+  onVehicleChange = noop,
   loadRatings = readRatings,
   saveRating = persistRating,
 }) {

@@ -28,7 +28,7 @@ export default function Footer({ clearDemoData = clearStoredDemoData }) {
       <div className="privacy-row">
         <div>
           <strong>Control de datos de demostración</strong>
-          <span>Puedes eliminar en cualquier momento todas las solicitudes guardadas aquí.</span>
+          <span>Puedes eliminar en cualquier momento todas las solicitudes y valoraciones guardadas aquí.</span>
         </div>
         {!confirming ? (
           <button className="delete-button" type="button" onClick={() => { setConfirming(true); setStatus('') }}><Trash size={17} /> Borrar datos guardados</button>
