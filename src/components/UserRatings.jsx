@@ -136,6 +136,7 @@ export default function UserRatings({
         : persistRating(result.value, undefined, {}, vehicleIds)
       setRatings((current) => [record, ...current])
       setForm(initialForm(selectedVehicleId))
+      setLoadError('')
       setStatus('Valoración guardada en este navegador.')
     } catch {
       setSaveError('No pudimos guardar la valoración en este navegador.')

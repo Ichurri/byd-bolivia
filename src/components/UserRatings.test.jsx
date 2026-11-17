@@ -106,6 +106,31 @@ it('announces a read failure without hiding the form', () => {
   expect(screen.getByRole('button', { name: 'Guardar valoración' })).toBeInTheDocument()
 })
 
+it('clears a transient read warning after a later save succeeds', async () => {
+  const user = userEvent.setup()
+  const saveRating = vi.fn((value) => ({
+    ...value,
+    id: 'recovered',
+    createdAt: '2026-11-16T15:00:00.000Z',
+  }))
+  render(
+    <UserRatings
+      vehicles={vehicles}
+      selectedVehicleId="dolphin"
+      loadRatings={() => { throw new Error('temporarily blocked') }}
+      saveRating={saveRating}
+    />,
+  )
+
+  expect(screen.getByRole('alert')).toHaveTextContent('No pudimos leer las valoraciones guardadas')
+  await user.type(screen.getByLabelText('Nombre'), 'Ana')
+  await user.click(screen.getByRole('radio', { name: '5 estrellas' }))
+  await user.click(screen.getByRole('button', { name: 'Guardar valoración' }))
+
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  expect(screen.getByRole('status')).toHaveTextContent('Valoración guardada en este navegador.')
+})
+
 it('renders newest reviews first', () => {
   render(
     <UserRatings

@@ -80,6 +80,7 @@ describe('ratings storage', () => {
     ['missing id', { name: 'Ana', vehicleId: 'dolphin', rating: 5, comment: '', createdAt: '2026-11-16T14:00:00.000Z' }],
     ['invalid rating', { id: 'rating-1', name: 'Ana', vehicleId: 'dolphin', rating: 8, comment: '', createdAt: '2026-11-16T14:00:00.000Z' }],
     ['invalid date', { id: 'rating-1', name: 'Ana', vehicleId: 'dolphin', rating: 5, comment: '', createdAt: 'not-a-date' }],
+    ['non-ISO date', { id: 'rating-1', name: 'Ana', vehicleId: 'dolphin', rating: 5, comment: '', createdAt: 'March 1 2027' }],
     ['unknown vehicle', { id: 'rating-1', name: 'Ana', vehicleId: 'unknown', rating: 5, comment: '', createdAt: '2026-11-16T14:00:00.000Z' }],
   ])('rejects a stored record with %s', (_case, record) => {
     const storage = createMemoryStorage()

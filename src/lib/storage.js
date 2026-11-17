@@ -21,6 +21,12 @@ export function clearDemoData(storage = window.localStorage) {
   Object.values(KEYS).forEach((key) => storage.removeItem(key))
 }
 
+function isCanonicalTimestamp(value) {
+  if (typeof value !== 'string') return false
+  const timestamp = Date.parse(value)
+  return !Number.isNaN(timestamp) && new Date(timestamp).toISOString() === value
+}
+
 function isStoredRating(value, validVehicleIds) {
   return value
     && typeof value.id === 'string'
@@ -33,8 +39,7 @@ function isStoredRating(value, validVehicleIds) {
     && value.rating >= 1
     && value.rating <= 5
     && typeof value.comment === 'string'
-    && typeof value.createdAt === 'string'
-    && !Number.isNaN(Date.parse(value.createdAt))
+    && isCanonicalTimestamp(value.createdAt)
 }
 
 export function loadRatings(storage = window.localStorage, validVehicleIds) {
