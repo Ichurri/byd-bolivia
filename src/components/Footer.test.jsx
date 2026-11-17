@@ -16,3 +16,14 @@ it('requires confirmation before deleting locally stored demo data', async () =>
   expect(clearDemoData).toHaveBeenCalledOnce()
   expect(screen.getByRole('status')).toHaveTextContent('Datos locales eliminados.')
 })
+
+it('announces a deletion failure without claiming success', async () => {
+  const user = userEvent.setup()
+  render(<Footer clearDemoData={() => { throw new Error('blocked') }} />)
+
+  await user.click(screen.getByRole('button', { name: /borrar datos guardados/i }))
+  await user.click(screen.getByRole('button', { name: /confirmar eliminación/i }))
+
+  expect(screen.getByRole('alert')).toHaveTextContent('No pudimos eliminar los datos locales.')
+  expect(screen.getByRole('status')).toBeEmptyDOMElement()
+})

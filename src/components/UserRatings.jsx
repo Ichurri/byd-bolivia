@@ -21,7 +21,12 @@ function RatingSummary({ summary }) {
       </div>
       <div className="rating-distribution">
         {[5, 4, 3, 2, 1].map((score) => (
-          <div className="rating-bar" key={score}>
+          <div
+            className="rating-bar"
+            key={score}
+            role="group"
+            aria-label={`${score} ${score === 1 ? 'estrella' : 'estrellas'}: ${summary.counts[score]} ${summary.counts[score] === 1 ? 'valoración' : 'valoraciones'}, ${summary.percentages[score].toLocaleString('es-BO', { maximumFractionDigits: 1 })} %`}
+          >
             <span>{score} <Star size={13} weight="fill" aria-hidden="true" /></span>
             <div aria-hidden="true"><i style={{ width: `${summary.percentages[score]}%` }} /></div>
             <strong>{summary.counts[score]}</strong>
@@ -46,7 +51,7 @@ function ReviewList({ ratings, vehicleNames }) {
     <div className="review-grid">
       {ratings.map((item) => (
         <article className="review-card" key={item.id}>
-          <div className="review-stars" aria-label={`${item.rating} de 5 estrellas`}>
+          <div className="review-stars" role="img" aria-label={`${item.rating} de 5 estrellas`}>
             {Array.from({ length: 5 }, (_, index) => (
               <Star key={index} size={16} weight={index < item.rating ? 'fill' : 'regular'} aria-hidden="true" />
             ))}
@@ -71,14 +76,16 @@ export default function UserRatings({
   vehicles,
   selectedVehicleId,
   onVehicleChange = noop,
-  loadRatings = readRatings,
-  saveRating = persistRating,
+  loadRatings,
+  saveRating,
+  resetVersion = 0,
 }) {
   const [ratings, setRatings] = useState([])
   const [form, setForm] = useState(() => initialForm(selectedVehicleId))
   const [errors, setErrors] = useState({})
   const [status, setStatus] = useState('')
-  const [storageError, setStorageError] = useState('')
+  const [loadError, setLoadError] = useState('')
+  const [saveError, setSaveError] = useState('')
   const formRef = useRef(null)
   const vehicleIds = useMemo(() => vehicles.map(({ id }) => id), [vehicles])
   const vehicleNames = useMemo(
@@ -93,11 +100,13 @@ export default function UserRatings({
 
   useEffect(() => {
     try {
-      setRatings(loadRatings())
+      const storedRatings = loadRatings ? loadRatings() : readRatings(undefined, vehicleIds)
+      setRatings(storedRatings)
+      setLoadError('')
     } catch {
-      setStorageError('No pudimos leer las valoraciones guardadas en este navegador.')
+      setLoadError('No pudimos leer las valoraciones guardadas en este navegador.')
     }
-  }, [loadRatings])
+  }, [loadRatings, resetVersion, vehicleIds])
 
   useEffect(() => {
     setForm((current) => ({ ...current, vehicleId: selectedVehicleId }))
@@ -118,16 +127,18 @@ export default function UserRatings({
     const result = validateRating(form, vehicleIds)
     setErrors(result.errors)
     setStatus('')
-    setStorageError('')
+    setSaveError('')
     if (Object.keys(result.errors).length) return
 
     try {
-      const record = saveRating(result.value)
+      const record = saveRating
+        ? saveRating(result.value)
+        : persistRating(result.value, undefined, {}, vehicleIds)
       setRatings((current) => [record, ...current])
       setForm(initialForm(selectedVehicleId))
       setStatus('Valoración guardada en este navegador.')
     } catch {
-      setStorageError('No pudimos guardar la valoración en este navegador.')
+      setSaveError('No pudimos guardar la valoración en este navegador.')
     }
   }
 
@@ -196,7 +207,8 @@ export default function UserRatings({
             </div>
             <button className="button rating-submit" type="submit">Guardar valoración</button>
             <p className="form-status" role="status">{status}</p>
-            {storageError && <p className="form-alert" role="alert">{storageError}</p>}
+            {loadError && <p className="form-alert" role="alert">{loadError}</p>}
+            {saveError && <p className="form-alert" role="alert">{saveError}</p>}
           </form>
         </div>
 

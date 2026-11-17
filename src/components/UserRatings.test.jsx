@@ -123,3 +123,24 @@ it('renders newest reviews first', () => {
   expect(within(reviews[0]).getByText('Reciente')).toBeInTheDocument()
   expect(within(reviews[1]).getByText('Anterior')).toBeInTheDocument()
 })
+
+it('provides complete accessible names for distribution rows and review scores', () => {
+  render(
+    <UserRatings
+      vehicles={vehicles}
+      selectedVehicleId="dolphin"
+      loadRatings={() => [
+        { id: 'one', name: 'Ana', vehicleId: 'dolphin', rating: 5, comment: '', createdAt: '2026-11-16T13:00:00.000Z' },
+        { id: 'two', name: 'Luis', vehicleId: 'shark', rating: 5, comment: '', createdAt: '2026-11-16T14:00:00.000Z' },
+        { id: 'three', name: 'Mara', vehicleId: 'dolphin', rating: 3, comment: '', createdAt: '2026-11-16T15:00:00.000Z' },
+      ]}
+      saveRating={vi.fn()}
+    />,
+  )
+
+  expect(
+    screen.getByRole('group', { name: '5 estrellas: 2 valoraciones, 66,7 %' }),
+  ).toBeInTheDocument()
+  expect(screen.getAllByRole('img', { name: '5 de 5 estrellas' })).toHaveLength(2)
+  expect(screen.getByRole('img', { name: '3 de 5 estrellas' })).toBeInTheDocument()
+})

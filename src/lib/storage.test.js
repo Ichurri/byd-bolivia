@@ -75,4 +75,31 @@ describe('ratings storage', () => {
 
     expect(() => loadRatings(storage)).toThrow('No pudimos leer las valoraciones guardadas.')
   })
+
+  it.each([
+    ['missing id', { name: 'Ana', vehicleId: 'dolphin', rating: 5, comment: '', createdAt: '2026-11-16T14:00:00.000Z' }],
+    ['invalid rating', { id: 'rating-1', name: 'Ana', vehicleId: 'dolphin', rating: 8, comment: '', createdAt: '2026-11-16T14:00:00.000Z' }],
+    ['invalid date', { id: 'rating-1', name: 'Ana', vehicleId: 'dolphin', rating: 5, comment: '', createdAt: 'not-a-date' }],
+    ['unknown vehicle', { id: 'rating-1', name: 'Ana', vehicleId: 'unknown', rating: 5, comment: '', createdAt: '2026-11-16T14:00:00.000Z' }],
+  ])('rejects a stored record with %s', (_case, record) => {
+    const storage = createMemoryStorage()
+    storage.setItem('byd-demo:ratings:v1', JSON.stringify([record]))
+
+    expect(() => loadRatings(storage, ['dolphin', 'shark'])).toThrow('No pudimos leer las valoraciones guardadas.')
+  })
+
+  it('rejects duplicate stored rating ids', () => {
+    const storage = createMemoryStorage()
+    const record = {
+      id: 'rating-1',
+      name: 'Ana',
+      vehicleId: 'dolphin',
+      rating: 5,
+      comment: '',
+      createdAt: '2026-11-16T14:00:00.000Z',
+    }
+    storage.setItem('byd-demo:ratings:v1', JSON.stringify([record, record]))
+
+    expect(() => loadRatings(storage, ['dolphin', 'shark'])).toThrow('No pudimos leer las valoraciones guardadas.')
+  })
 })

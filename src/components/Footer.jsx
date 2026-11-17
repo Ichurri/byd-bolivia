@@ -5,11 +5,18 @@ import { clearDemoData as clearStoredDemoData } from '../lib/storage'
 export default function Footer({ clearDemoData = clearStoredDemoData }) {
   const [confirming, setConfirming] = useState(false)
   const [status, setStatus] = useState('')
+  const [error, setError] = useState('')
 
   const clear = () => {
-    clearDemoData()
-    setConfirming(false)
-    setStatus('Datos locales eliminados.')
+    try {
+      clearDemoData()
+      setConfirming(false)
+      setError('')
+      setStatus('Datos locales eliminados.')
+    } catch {
+      setStatus('')
+      setError('No pudimos eliminar los datos locales.')
+    }
   }
 
   return (
@@ -31,7 +38,7 @@ export default function Footer({ clearDemoData = clearStoredDemoData }) {
           <span>Puedes eliminar en cualquier momento todas las solicitudes y valoraciones guardadas aquí.</span>
         </div>
         {!confirming ? (
-          <button className="delete-button" type="button" onClick={() => { setConfirming(true); setStatus('') }}><Trash size={17} /> Borrar datos guardados</button>
+          <button className="delete-button" type="button" onClick={() => { setConfirming(true); setStatus(''); setError('') }}><Trash size={17} /> Borrar datos guardados</button>
         ) : (
           <div className="delete-confirmation" role="group" aria-label="Confirmar borrado">
             <span>¿Eliminar todo?</span>
@@ -42,6 +49,7 @@ export default function Footer({ clearDemoData = clearStoredDemoData }) {
       </div>
       <div className="footer-bottom"><span>© 2026 Concepto BYD Bolivia</span><span>Sitio de demostración · Sin envío de datos</span></div>
       <p className="footer-status" role="status">{status}</p>
+      {error && <p className="footer-error" role="alert">{error}</p>}
     </footer>
   )
 }

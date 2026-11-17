@@ -21,20 +21,41 @@ export function clearDemoData(storage = window.localStorage) {
   Object.values(KEYS).forEach((key) => storage.removeItem(key))
 }
 
-export function loadRatings(storage = window.localStorage) {
+function isStoredRating(value, validVehicleIds) {
+  return value
+    && typeof value.id === 'string'
+    && value.id.length > 0
+    && typeof value.name === 'string'
+    && value.name.trim().length > 0
+    && typeof value.vehicleId === 'string'
+    && (!validVehicleIds || validVehicleIds.includes(value.vehicleId))
+    && Number.isInteger(value.rating)
+    && value.rating >= 1
+    && value.rating <= 5
+    && typeof value.comment === 'string'
+    && typeof value.createdAt === 'string'
+    && !Number.isNaN(Date.parse(value.createdAt))
+}
+
+export function loadRatings(storage = window.localStorage, validVehicleIds) {
   try {
     const parsed = JSON.parse(storage.getItem(KEYS.rating) || '[]')
     if (!Array.isArray(parsed)) throw new Error('invalid ratings')
+    const ids = new Set()
+    for (const record of parsed) {
+      if (!isStoredRating(record, validVehicleIds) || ids.has(record.id)) throw new Error('invalid rating')
+      ids.add(record.id)
+    }
     return parsed
   } catch {
     throw new Error('No pudimos leer las valoraciones guardadas.')
   }
 }
 
-export function saveRating(rating, storage = window.localStorage, factories = {}) {
+export function saveRating(rating, storage = window.localStorage, factories = {}, validVehicleIds) {
   const id = factories.id ?? (() => crypto.randomUUID())
   const now = factories.now ?? (() => new Date().toISOString())
-  const current = loadRatings(storage)
+  const current = loadRatings(storage, validVehicleIds)
   const record = { ...rating, id: id(), createdAt: now() }
 
   storage.setItem(KEYS.rating, JSON.stringify([...current, record]))

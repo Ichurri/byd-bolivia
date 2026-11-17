@@ -13,6 +13,12 @@ import { clearDemoData, saveLead } from './lib/storage'
 
 export default function App() {
   const [selectedVehicleId, setSelectedVehicleId] = useState('dolphin-mini')
+  const [dataRevision, setDataRevision] = useState(0)
+
+  const clearAllData = () => {
+    clearDemoData()
+    setDataRevision((current) => current + 1)
+  }
 
   return (
     <>
@@ -28,10 +34,11 @@ export default function App() {
           vehicles={vehicles}
           selectedVehicleId={selectedVehicleId}
           onVehicleChange={setSelectedVehicleId}
+          resetVersion={dataRevision}
         />
         <LeadForms vehicles={vehicles} selectedVehicleId={selectedVehicleId} onVehicleChange={setSelectedVehicleId} saveLead={saveLead} />
       </main>
-      <Footer clearDemoData={clearDemoData} />
+      <Footer clearDemoData={clearAllData} />
     </>
   )
 }
